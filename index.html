@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1027">
+<title>Dot Romaric &amp; Laurence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&amp;family=Outfit:wght@300..600&amp;display=swap" rel="stylesheet">
+<script>
+(function(){var d=document.documentElement;d.classList.add('js');
+if(location.hash.length>1){d.classList.add('sans-porte','entre')}else{d.classList.add('verrou')}})();
+</script>
+<style>
+:root{
+  /* Plan : un seul monde visuel, nuit indigo et laiton. On frappe à une porte sculptée qui occupe
+     tout l'écran pour entrer. Bandes tissées générées en canvas entre les sections, titres alignés à gauche,
+     fiche ivoire pour le lieu, perles pour rythmer le programme. */
+  --indigo:#141a3c; --indigo-2:#1f2759; --ink:#0c1027;
+  --ivory:#f4ecdb; --paper:#fbf6ea;
+  --brass:#d9a441; --brass-2:#f2cf85;
+  --kola:#b9472d; --leaf:#2c7a60;
+  --on-dark:#f4ecdb; --on-dark-2:#b9bdd9;
+  --on-light:#1a2048; --on-light-2:#565c82;
+  --display:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --body:"Outfit","Avenir Next","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--indigo);color:var(--on-dark);font:300 1.03rem/1.65 var(--body)}
+html.verrou,html.verrou body{overflow:hidden}
+h1,h2,h3,p,ol,ul,figure{margin:0}
+ol,ul{padding:0;list-style:none}
+img,canvas{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--brass-2);outline-offset:3px}
+.sec--light :focus-visible{outline-color:var(--kola)}
+
+.wrap{width:min(1080px,calc(100% - 2.5rem));margin-inline:auto}
+.sec{position:relative;padding:clamp(4rem,11vw,7.5rem) 0}
+.sec--dark{background:var(--indigo);color:var(--on-dark)}
+.sec--light{background:var(--ivory);color:var(--on-light)}
+.bande{width:100%;height:26px}
+@media(min-width:760px){.bande{height:32px}}
+
+.eyebrow{font:500 .74rem/1.2 var(--body);letter-spacing:.26em;text-transform:uppercase;color:var(--brass)}
+.sec--light .eyebrow{color:var(--kola)}
+h2{font:400 clamp(2.05rem,6.4vw,3.5rem)/1.06 var(--display);letter-spacing:-.015em;text-wrap:balance;margin-top:.9rem}
+h2 em{font-style:italic;font-weight:300;color:var(--brass-2)}
+.sec--light h2 em{color:var(--kola)}
+.chapo{margin-top:1.1rem;max-width:34rem;color:var(--on-dark-2)}
+.sec--light .chapo{color:var(--on-light-2)}
+.perlage{display:flex;align-items:center;gap:.45rem;margin-top:1.4rem}
+.perlage::before{content:"";width:3.2rem;height:1px;background:currentColor;opacity:.45}
+.perlage i{width:.5rem;height:.5rem;border-radius:50%;background:var(--brass)}
+.perlage i:nth-child(2){background:var(--kola)}
+.perlage i:nth-child(3){background:var(--leaf)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;padding:.95rem 1.5rem;border-radius:999px;border:1px solid transparent;font:500 .93rem/1.1 var(--body);letter-spacing:.04em;text-align:center;text-decoration:none;cursor:pointer;transition:transform .25s,background-color .25s,color .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn svg{width:1.1rem;height:1.1rem;flex:none}
+.btn--brass{background:var(--brass);color:var(--ink)}
+.btn--brass:hover{background:var(--brass-2)}
+.btn--ghost{border-color:rgba(244,236,219,.5);color:var(--on-dark)}
+.btn--ink{background:var(--indigo);color:var(--ivory)}
+.btn--ink:hover{background:var(--indigo-2)}
+.btn--trait{border-color:rgba(26,32,72,.45);color:var(--on-light)}
+
+/* Apparitions : l'état de repos reste visible, l'animation ne part qu'à l'entrée dans l'écran */
+@keyframes monte{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.rv.in{animation:monte .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+.hero.entree .he{animation:monte 1.1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0ms) + 350ms)}
+
+/* ---------- Porte : elle occupe tout l'écran ---------- */
+.porte{--lin:clamp(26px,5vmin,46px);--h:clamp(34px,6.4vmin,66px);
+  position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;display:none;overflow:hidden;text-align:center;color:var(--on-dark);background:var(--ink)}
+html.js .porte{display:block}
+html.js.sans-porte .porte,html.js .porte[hidden]{display:none}
+.porte__scene{position:absolute;top:0;right:0;bottom:0;left:0;transform-origin:50% 50%;transition:transform 1.5s cubic-bezier(.6,0,.25,1)}
+.porte__btn{all:unset;position:absolute;top:0;right:0;bottom:0;left:0;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.porte__btn:focus-visible{outline:3px solid var(--brass-2);outline-offset:-6px}
+.porte__cadre{position:absolute;top:0;right:0;bottom:0;left:0;display:block;background:linear-gradient(#3b2213,#2a160b)}
+.porte__linteau{position:absolute;left:0;top:0;width:100%;height:var(--lin)}
+.porte__baie{position:absolute;left:0;right:0;top:calc(var(--lin) + 8px);bottom:0;display:block;perspective:1500px}
+.porte__lueur{position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(ellipse at 50% 72%,#fffaf0 0%,#f6dc9c 42%,#d9a441 100%)}
+.vantail{position:absolute;top:0;bottom:0;width:calc(50% + 1px);display:block;transition:transform 1.5s cubic-bezier(.65,0,.2,1);will-change:transform}
+.vantail--g{left:0;transform-origin:left center}
+.vantail--d{right:0;transform-origin:right center}
+.vantail canvas{width:100%;height:100%}
+.heurtoir{position:absolute;top:47%;width:var(--h);height:var(--h);border:calc(var(--h)*.16) solid var(--brass);border-radius:50%;box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4);transform-origin:50% calc(var(--h)*-.25)}
+.heurtoir::before{content:"";position:absolute;left:50%;top:calc(var(--h)*-.55);width:calc(var(--h)*.46);height:calc(var(--h)*.46);margin-left:calc(var(--h)*-.23);border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--brass-2),var(--brass) 60%,#8a6220)}
+.vantail--g .heurtoir{right:clamp(12px,3.2vmin,34px)}
+.vantail--d .heurtoir{left:clamp(12px,3.2vmin,34px)}
+.porte__fente{position:absolute;left:50%;top:0;bottom:0;z-index:2;width:4px;margin-left:-2px;background:linear-gradient(transparent,var(--brass-2) 25%,var(--brass-2) 75%,transparent);filter:blur(1.5px);pointer-events:none;animation:fente 2.2s ease-in-out infinite alternate;transition:opacity .3s}
+@keyframes fente{from{opacity:.12}to{opacity:.5}}
+.porte__rai{position:absolute;left:4%;right:4%;bottom:-5px;z-index:2;height:14px;border-radius:50%;background:radial-gradient(closest-side,var(--brass-2),transparent);filter:blur(3px);pointer-events:none;animation:rai 2.2s ease-in-out infinite alternate;transition:opacity .3s}
+@keyframes rai{from{opacity:.35}to{opacity:1}}
+.porte__bas{position:absolute;left:50%;bottom:max(1.3rem,5.5vh);z-index:3;transform:translateX(-50%);display:grid;gap:.45rem;justify-items:center;width:max-content;max-width:calc(100% - 2rem);padding:.95rem 1.6rem 1.05rem;background:var(--ink);border:1px solid rgba(242,207,133,.6);border-radius:4px;box-shadow:0 16px 44px rgba(0,0,0,.5);pointer-events:none;transition:opacity .35s}
+.porte__toc{display:flex;gap:.7rem;font:italic 300 clamp(1.55rem,4.6vw,1.9rem)/1 var(--display);color:var(--brass-2)}
+.porte__toc span{opacity:.35;animation:appel 2.6s ease-in-out infinite;animation-delay:calc(var(--n)*.24s)}
+@keyframes appel{0%,28%,100%{opacity:.35;transform:none}12%{opacity:1;transform:translateY(-4px)}}
+.porte.frappe .porte__toc span{animation:none;transition:opacity .15s,transform .15s}
+.porte.frappe .porte__toc span.on{opacity:1;transform:translateY(-4px)}
+.porte__aide{font:400 .78rem var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--on-dark-2)}
+@keyframes cogne{0%{transform:none}30%{transform:translateX(-3px)}62%{transform:translateX(2px)}100%{transform:none}}
+.porte__cadre.toc{animation:cogne .22s ease-out}
+@keyframes heurte{0%{transform:none}40%{transform:rotate(-20deg) translateY(-2px)}100%{transform:none}}
+.porte__cadre.toc .heurtoir{animation:heurte .22s ease-out}
+.porte.s-ouvre .vantail--g{transform:rotateY(97deg)}
+.porte.s-ouvre .vantail--d{transform:rotateY(-97deg)}
+.porte.s-ouvre .porte__rai,.porte.s-ouvre .porte__fente{animation:none;opacity:0}
+.porte.s-ouvre .porte__bas{opacity:0}
+.porte.traverse{opacity:0;pointer-events:none;transition:opacity .95s ease .5s}
+.porte.traverse .porte__scene{transform:scale(1.9)}
+
+/* ---------- Accueil ---------- */
+.hero{position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:100vh;min-height:min(100svh,920px);text-align:center;
+  background:radial-gradient(90% 58% at 50% 44%,rgba(217,164,65,.22),transparent 62%),linear-gradient(180deg,var(--ink),var(--indigo) 55%,var(--indigo-2));background-size:cover;background-position:center}
+.hero__poussiere{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.hero__halo{position:absolute;left:50%;top:46%;width:min(125vw,920px);height:min(125vw,920px);margin:calc(min(125vw,920px)/-2) 0 0 calc(min(125vw,920px)/-2);pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(217,164,65,.2) 0 1.6deg,transparent 1.6deg 9deg);
+  -webkit-mask:radial-gradient(circle,transparent 0 27%,#000 28%,transparent 68%);mask:radial-gradient(circle,transparent 0 27%,#000 28%,transparent 68%);
+  animation:tourne 110s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.perles{position:absolute;top:0;display:flex;gap:13px;pointer-events:none}
+.perles--g{left:max(.9rem,5vw)}
+.perles--d{right:max(.9rem,5vw)}
+.perles span{position:relative;display:block;width:10px;height:var(--l);transform-origin:50% 0;animation:balance 5.5s ease-in-out infinite alternate;animation-delay:var(--t,0s);
+  background:radial-gradient(circle at 50% 8px,var(--c1) 0 4.2px,transparent 4.8px) 0 0/10px 32px repeat-y,radial-gradient(circle at 50% 24px,var(--c2) 0 4.2px,transparent 4.8px) 0 0/10px 32px repeat-y,linear-gradient(rgba(244,236,219,.4),rgba(244,236,219,.4)) 50% 0/1px 100% no-repeat}
+.perles span::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--brass-2),var(--brass) 65%,#8a6220)}
+@keyframes balance{from{transform:rotate(-1.7deg)}to{transform:rotate(1.9deg)}}
+.hero__in{position:relative;flex:1;display:grid;align-content:center;justify-items:center;gap:1.5rem;padding:6.5rem 0 3.2rem}
+.noms{display:grid;justify-items:center;font:italic 300 clamp(3.3rem,15.5vw,6.6rem)/.95 var(--display);letter-spacing:-.03em}
+.noms .esp{font-size:.4em;font-style:normal;font-weight:400;line-height:1.7;letter-spacing:0;color:var(--brass)}
+@media(min-width:900px){.noms{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .28em}.noms .esp{font-size:.5em;line-height:1}}
+.hero__date{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.5rem .9rem;font:400 .84rem/1.4 var(--body);letter-spacing:.2em;text-transform:uppercase}
+.hero__date i{width:.4rem;height:.4rem;border-radius:50%;background:var(--kola)}
+.hero__cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin-top:.6rem}
+.hero__suite{position:relative;width:1px;height:3.2rem;margin-top:.8rem;background:rgba(244,236,219,.35)}
+.hero__suite::after{content:"";position:absolute;left:-3.5px;top:0;width:8px;height:8px;border-radius:50%;background:var(--brass);animation:glisse 2.4s ease-in-out infinite}
+@keyframes glisse{0%{transform:translateY(0);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(3rem);opacity:0}}
+.hero .bande{position:relative;height:44px}
+@media(max-width:560px){
+  .perles span{height:calc(var(--l)*.6)}
+  .hero__date{flex-direction:column;gap:.35rem}
+  .hero__date i{display:none}
+}
+
+/* ---------- Invitation : le faire-part ---------- */
+.invite{text-align:center}
+.invite__in{display:grid;justify-items:center;gap:1.7rem}
+.fairepart{position:relative;display:grid;justify-items:center;gap:1.1rem;width:min(100%,44rem);padding:clamp(2.1rem,6vw,3.2rem) clamp(1.4rem,5vw,3rem) clamp(1.9rem,5vw,2.6rem);background:var(--paper);border:1px solid rgba(26,32,72,.16);box-shadow:0 30px 60px -44px rgba(12,16,39,.7)}
+.fairepart::before{content:"";position:absolute;top:9px;right:9px;bottom:9px;left:9px;border:1px solid rgba(217,164,65,.75);pointer-events:none}
+.fairepart__soleil{width:3.2rem;height:3.2rem;color:var(--kola)}
+.fairepart__benis{font:500 .72rem/1.5 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--on-light-2)}
+.fairepart__noms{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .28em;font:italic 300 clamp(2.5rem,10vw,4.2rem)/1.05 var(--display);letter-spacing:-.02em}
+.fairepart__noms .esp{font-size:.5em;font-style:normal;font-weight:400;color:var(--kola)}
+.fairepart__formule{max-width:22em;font:400 clamp(1.2rem,3.8vw,1.55rem)/1.35 var(--display);text-wrap:balance}
+.fairepart__infos{display:grid;width:100%;margin-top:.7rem;border-top:1px solid rgba(26,32,72,.16)}
+.fairepart__info{display:grid;gap:.3rem;padding:1rem .6rem;border-bottom:1px solid rgba(26,32,72,.16)}
+.fairepart__info span{font:500 .66rem var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--kola)}
+.fairepart__info b{font:500 1.12rem/1.25 var(--display)}
+@media(min-width:680px){
+  .fairepart__infos{grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid rgba(26,32,72,.16)}
+  .fairepart__info{border-bottom:0;border-left:1px solid rgba(26,32,72,.16)}
+  .fairepart__info:first-child{border-left:0}
+}
+.invite__note{max-width:35rem;color:var(--on-light-2)}
+
+/* ---------- Compte à rebours ---------- */
+.rebours__in{display:grid;gap:2.4rem;align-items:end}
+@media(min-width:880px){.rebours__in{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4rem}}
+.chrono{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(244,236,219,.24);border-bottom:1px solid rgba(244,236,219,.24)}
+.chrono__c{padding:1.5rem .3rem 1.25rem;text-align:center;border-left:1px solid rgba(244,236,219,.14)}
+.chrono__c:first-child{border-left:0}
+.chrono b{display:block;font:300 clamp(2.5rem,11vw,5rem)/1 var(--display);font-variant-numeric:tabular-nums lining-nums;color:var(--brass-2)}
+.chrono span{display:block;margin-top:.5rem;font:500 .66rem var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--on-dark-2)}
+
+/* ---------- Lieu ---------- */
+.lieu__in{display:grid;gap:2.8rem}
+@media(min-width:880px){.lieu__in{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:4rem;align-items:end}}
+.adresse{margin-top:2.2rem;background:var(--paper);border:1px solid rgba(26,32,72,.14);box-shadow:0 30px 60px -44px rgba(12,16,39,.7)}
+.adresse .tissu{width:100%;height:20px}
+.adresse__c{display:grid;gap:.85rem;padding:1.6rem 1.4rem 1.7rem}
+.adresse h3{font:500 1.6rem/1.15 var(--display)}
+.ligne{display:flex;gap:.7rem;align-items:flex-start}
+.ligne svg{flex:none;width:1.2rem;height:1.2rem;margin-top:.24rem;color:var(--kola)}
+.actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:.6rem}
+.reperes h3{font:500 1.3rem/1.2 var(--display)}
+.reperes ol{counter-reset:r;display:grid;gap:1.15rem;margin-top:1.3rem}
+.reperes li{counter-increment:r;display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:.9rem;align-items:start}
+.reperes li::before{content:counter(r);display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--indigo);color:var(--brass-2);font:500 1rem var(--display)}
+
+/* ---------- Programme ---------- */
+.prog__in{display:grid;gap:2.6rem}
+@media(min-width:880px){.prog__in{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:4rem}.prog .head{position:sticky;top:2.5rem;align-self:start}}
+.fil{position:relative}
+.fil::before{content:"";position:absolute;left:calc(4.4rem + .9rem + 1.45rem);top:1.6rem;bottom:1.6rem;width:1px;background:rgba(244,236,219,.3)}
+.fil__i{display:grid;grid-template-columns:4.4rem 2.9rem minmax(0,1fr);gap:0 .9rem;align-items:start;padding:1.05rem 0}
+.fil time{font:400 1.05rem/2.9rem var(--display);font-variant-numeric:tabular-nums;color:var(--brass-2);text-align:right;white-space:nowrap}
+.fil__perle{position:relative;z-index:1;display:grid;place-items:center;width:2.9rem;height:2.9rem;border-radius:50%;background:var(--c);color:var(--i);box-shadow:0 0 0 5px var(--indigo)}
+.fil__perle svg{width:1.25rem;height:1.25rem}
+.fil h3{font:500 1.28rem/1.2 var(--display);padding-top:.5rem}
+.fil p{margin-top:.25rem;font-size:.97rem;color:var(--on-dark-2)}
+
+/* ---------- Pied ---------- */
+.pied{background:var(--ink);text-align:center;padding-bottom:3.2rem}
+.pied__in{display:grid;justify-items:center;gap:.9rem;padding-top:3.4rem}
+.pied__noms{font:italic 300 clamp(2.4rem,9vw,4.4rem)/1 var(--display);letter-spacing:-.02em}
+.pied__merci{color:var(--on-dark-2)}
+.pied__tag{font:500 .76rem var(--body);letter-spacing:.2em;color:var(--brass)}
+
+/* ---------- Musique ---------- */
+.son{position:fixed;right:1rem;bottom:1rem;z-index:20;display:none;place-items:center;width:3rem;height:3rem;border-radius:50%;border:1px solid rgba(242,207,133,.55);background:rgba(12,16,39,.85);color:var(--brass-2);cursor:pointer}
+html.entre .son{display:grid}
+.son__barres{display:flex;align-items:flex-end;gap:3px;height:1rem}
+.son__barres i{width:3px;height:30%;border-radius:1px;background:currentColor}
+.son[aria-pressed="true"] .son__barres i{animation:egal .9s ease-in-out infinite alternate}
+.son[aria-pressed="true"] .son__barres i:nth-child(2){animation-delay:-.3s}
+.son[aria-pressed="true"] .son__barres i:nth-child(3){animation-delay:-.6s}
+.son[aria-pressed="true"] .son__barres i:nth-child(4){animation-delay:-.15s}
+@keyframes egal{from{height:20%}to{height:100%}}
+.son[aria-pressed="false"]::after{content:"";position:absolute;width:1.6rem;height:1.5px;background:currentColor;transform:rotate(-45deg)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<!-- Porte d'entrée -->
+<div class="porte" id="porte">
+  <div class="porte__scene">
+    <button class="porte__btn" id="porteBtn" type="button" aria-label="Frapper à la porte pour ouvrir l'invitation">
+      <span class="porte__cadre">
+        <canvas class="tissu porte__linteau" data-seed="9" data-rows="1" aria-hidden="true"></canvas>
+        <span class="porte__baie">
+          <span class="porte__lueur"></span>
+          <span class="vantail vantail--g"><canvas class="bois" aria-hidden="true"></canvas><i class="heurtoir"></i></span>
+          <span class="vantail vantail--d"><canvas class="bois" data-miroir="1" aria-hidden="true"></canvas><i class="heurtoir"></i></span>
+          <span class="porte__fente"></span>
+          <span class="porte__rai"></span>
+        </span>
+      </span>
+    </button>
+    <div class="porte__bas">
+      <p class="porte__toc" aria-hidden="true"><span style="--n:0">Toc</span><span style="--n:1">toc</span><span style="--n:2">toc</span></p>
+      <p class="porte__aide">Touchez la porte pour entrer</p>
+    </div>
+  </div>
+</div>
+
+<button class="son" id="son" type="button" aria-pressed="false" aria-label="Musique d'ambiance">
+  <span class="son__barres" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</button>
+
+<header class="hero" id="accueil">
+  <canvas class="hero__poussiere" id="poussiere" aria-hidden="true"></canvas>
+  <div class="hero__halo" aria-hidden="true"></div>
+  <div class="perles perles--g" aria-hidden="true">
+    <span style="--l:21vh;--c1:var(--brass);--c2:var(--kola);--t:-1s"></span>
+    <span style="--l:29vh;--c1:var(--ivory);--c2:var(--brass);--t:-3s"></span>
+    <span style="--l:15vh;--c1:var(--leaf);--c2:var(--ivory);--t:-2s"></span>
+  </div>
+  <div class="perles perles--d" aria-hidden="true">
+    <span style="--l:15vh;--c1:var(--kola);--c2:var(--ivory);--t:-2.5s"></span>
+    <span style="--l:29vh;--c1:var(--brass);--c2:var(--leaf);--t:-.5s"></span>
+    <span style="--l:21vh;--c1:var(--ivory);--c2:var(--brass);--t:-4s"></span>
+  </div>
+  <div class="wrap hero__in">
+    <p class="eyebrow he">Cérémonie de dot</p>
+    <h1 class="noms he" style="--d:120ms"><span data-t="lui"></span><span class="esp">&amp;</span><span data-t="elle"></span></h1>
+    <p class="hero__date he" style="--d:320ms"><span data-t="jour"></span><i></i><span data-t="ville"></span></p>
+    <div class="hero__cta he" style="--d:480ms">
+      <a class="btn btn--brass" href="#programme">Voir le programme</a>
+      <a class="btn btn--ghost" href="#lieu">Voir le lieu</a>
+    </div>
+    <span class="hero__suite he" style="--d:640ms" aria-hidden="true"></span>
+  </div>
+  <canvas class="tissu bande" data-seed="11" data-rows="2" aria-hidden="true"></canvas>
+</header>
+
+<main>
+<section class="sec sec--light invite" id="invitation">
+  <div class="wrap invite__in">
+    <p class="eyebrow rv">L'invitation</p>
+    <div class="fairepart rv" style="--d:100ms">
+      <svg class="fairepart__soleil" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="7"/><path d="M24 4v8M24 36v8M4 24h8M36 24h8M9.9 9.9l5.6 5.6M32.5 32.5l5.6 5.6M9.9 38.1l5.6-5.6M32.5 15.5l5.6-5.6"/><path d="M16.3 5.5l2.3 5.5M29.4 37l2.3 5.5M5.5 31.7l5.5-2.3M37 18.6l5.5-2.3M5.5 16.3l5.5 2.3M37 29.4l5.5 2.3M16.3 42.5l2.3-5.5M29.4 11l2.3-5.5" opacity=".55"/></svg>
+      <p class="fairepart__benis">Avec la bénédiction de leurs deux familles</p>
+      <p class="fairepart__noms"><span data-t="lui"></span><span class="esp">&amp;</span><span data-t="elle"></span></p>
+      <p class="fairepart__formule">ont la joie de vous convier à leur cérémonie de dot.</p>
+      <div class="fairepart__infos">
+        <p class="fairepart__info"><span>Date</span><b data-t="jour"></b></p>
+        <p class="fairepart__info"><span>Heure</span><b data-t="heure"></b></p>
+        <p class="fairepart__info"><span>Lieu</span><b data-t="lieuNom"></b></p>
+      </div>
+    </div>
+    <p class="invite__note rv" style="--d:200ms">Selon la tradition, la famille du futur époux viendra frapper à la porte de celle de la future épouse pour demander sa main. Votre présence comptera parmi les bénédictions de ce jour.</p>
+  </div>
+</section>
+
+<canvas class="tissu bande" data-seed="23" data-rows="1" aria-hidden="true"></canvas>
+
+<section class="sec sec--dark rebours" id="rebours">
+  <div class="wrap rebours__in">
+    <div class="head rv">
+      <p class="eyebrow">Compte à rebours</p>
+      <h2 id="cd-titre">Le grand jour <em>approche</em></h2>
+      <p class="chapo"><span data-t="jour"></span>, à <span data-t="heure"></span>.</p>
+      <div class="perlage" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+    <div class="chrono rv" style="--d:120ms" role="timer">
+      <div class="chrono__c"><b id="cd-j">00</b><span>jours</span></div>
+      <div class="chrono__c"><b id="cd-h">00</b><span>heures</span></div>
+      <div class="chrono__c"><b id="cd-m">00</b><span>minutes</span></div>
+      <div class="chrono__c"><b id="cd-s">00</b><span>secondes</span></div>
+    </div>
+  </div>
+</section>
+
+<canvas class="tissu bande" data-seed="59" data-rows="1" aria-hidden="true"></canvas>
+
+<section class="sec sec--light" id="lieu">
+  <div class="wrap lieu__in">
+    <div>
+      <div class="head rv">
+        <p class="eyebrow">Lieu</p>
+        <h2>Où nous <em>retrouver</em></h2>
+      </div>
+      <div class="adresse rv" style="--d:100ms">
+        <canvas class="tissu" data-seed="63" data-rows="1" aria-hidden="true"></canvas>
+        <div class="adresse__c">
+          <h3 data-t="lieuNom"></h3>
+          <p class="ligne" id="l-adresse"></p>
+          <p class="ligne" id="l-heure"></p>
+          <div class="actions">
+            <a class="btn btn--ink" id="l-maps" href="#lieu" target="_blank" rel="noopener"></a>
+            <a class="btn btn--trait" id="l-agenda" href="#lieu" target="_blank" rel="noopener"></a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reperes rv" style="--d:160ms">
+      <h3>Repères pour arriver</h3>
+      <ol id="reperes"></ol>
+    </div>
+  </div>
+</section>
+
+<canvas class="tissu bande" data-seed="47" data-rows="1" aria-hidden="true"></canvas>
+
+<section class="sec sec--dark prog" id="programme">
+  <div class="wrap prog__in">
+    <div class="head rv">
+      <p class="eyebrow">Programme</p>
+      <h2>Le déroulé de <em>la journée</em></h2>
+      <p class="chapo">Les horaires sont indicatifs. L'accueil commence à <span data-t="heure"></span>, merci d'arriver à l'heure pour vous installer.</p>
+      <div class="perlage" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+    <ol class="fil" id="fil"></ol>
+  </div>
+</section>
+</main>
+
+<footer class="pied">
+  <canvas class="tissu bande" data-seed="151" data-rows="2" style="height:44px" aria-hidden="true"></canvas>
+  <div class="wrap pied__in">
+    <p class="pied__noms" data-t="noms"></p>
+    <p class="hero__date"><span data-t="jour"></span><i></i><span data-t="ville"></span></p>
+    <p class="pied__merci">Merci d'être à nos côtés.</p>
+    <p class="pied__tag" data-t="hashtag"></p>
+  </div>
+</footer>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   CONFIGURATION : tout le contenu de l'invitation se modifie ici.
+   photoAccueil : laisser "" pour garder le fond étoilé, sinon mettre le
+   chemin d'un fichier publié avec la page (ex. "photos/couple.jpg").
+   ===================================================================== */
+const CONFIG = {
+  lui: "Romaric",
+  elle: "Laurence",
+  date: { debut: "2026-12-05T08:30:00+00:00", fin: "2026-12-05T13:00:00+00:00" },
+  ville: "Lomé, Togo",
+  hashtag: "#RomaricEtLaurence",
+  photoAccueil: "",
+  /* musique : laisser "" pour la mélodie générée par la page. Pour votre propre musique, placez le
+     fichier à côté de index.html et mettez son nom ici (ex. "musique.mp3"). Le MP3 est le plus
+     léger ; un fichier MP4 ou M4A fonctionne aussi, seul son audio est joué. */
+  musique: "You Are Great (Lyrics Video) by Steve Crown [zruWdp3xjTA].m4a",
+
+  lieu: {
+    nom: "Agbalépédogan, Lomé",
+    adresse: "À 300 m de l'hôtel Enike",
+    lien: "https://maps.app.goo.gl/xvMUeuu5MLjj6kj4A",
+    maps: "Agbalépédogan, Lomé, Togo",
+    reperes: [
+      "Rejoignez le quartier Agbalépédogan.",
+      "Repérez l'hôtel Enike. La cérémonie se tient à 300 m.",
+      "Le bouton Google Maps vous guide jusqu'au point exact."
+    ]
+  },
+
+  programme: [
+    { heure: "08 h 30", icone: "gens",    titre: "Accueil et installation",               texte: "30 min" },
+    { heure: "09 h 00", icone: "micro",   titre: "Ouverture officielle",                  texte: "10 min" },
+    { heure: "09 h 10", icone: "gens",    titre: "Présentation des délégations",          texte: "20 min" },
+    { heure: "09 h 30", icone: "porte",   titre: "Présentation de la demande",            texte: "20 min" },
+    { heure: "09 h 50", icone: "bulle",   titre: "Réponse de la famille de la mariée",    texte: "20 min" },
+    { heure: "10 h 10", icone: "cadeau",  titre: "Présentation et remise des présents",   texte: "40 min" },
+    { heure: "10 h 50", icone: "accord",  titre: "Vérification et acceptation",           texte: "20 min" },
+    { heure: "11 h 10", icone: "etoile",  titre: "Entrée de la future mariée",            texte: "20 min" },
+    { heure: "11 h 30", icone: "coeur",   titre: "Présentation du couple et consentement", texte: "20 min" },
+    { heure: "11 h 50", icone: "soleil",  titre: "Validation coutumière et bénédictions", texte: "20 min" },
+    { heure: "12 h 10", icone: "micro",   titre: "Discours et remerciements",             texte: "15 min" },
+    { heure: "12 h 25", icone: "photo",   titre: "Photos officielles",                    texte: "15 min" },
+    { heure: "12 h 40", icone: "musique", titre: "Chorégraphie et ouverture festive",     texte: "20 min" }
+  ]
+};
+
+/* ------------------------------ Outils ------------------------------ */
+const $  = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TZ = 'Africa/Lome';
+const debut = new Date(CONFIG.date.debut), fin = new Date(CONFIG.date.fin);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const fJour  = d => cap(new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ }).format(d));
+const fHeure = d => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: TZ }).format(d).replace(':', ' h ');
+
+const T = {
+  lui: CONFIG.lui, elle: CONFIG.elle, noms: CONFIG.lui + ' & ' + CONFIG.elle,
+  jour: fJour(debut), heure: fHeure(debut), ville: CONFIG.ville,
+  hashtag: CONFIG.hashtag, lieuNom: CONFIG.lieu.nom
+};
+const gab = s => String(s).replace(/\{(\w+)\}/g, (m, k) => (T[k] != null ? T[k] : m));
+$$('[data-t]').forEach(el => { const v = T[el.dataset.t]; if (v != null) el.textContent = v; });
+document.title = 'Dot ' + T.noms;
+
+const svg = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+const ICO = {
+  gens:    svg('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3 3 0 0 1 0 5.6M18 14.3c1.8.9 3 2.8 3 5.7"/>'),
+  porte:   svg('<path d="M6 21V4h12v17M4 21h16M14.5 12.5h.01"/>'),
+  cadeau:  svg('<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3-5-3-5-1s3 1 5 1zM12 7c1.5-3 5-3 5-1s-3 1-5 1z"/>'),
+  coeur:   svg('<path d="M12 20s-7-4.4-7-9.5A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.5C19 15.6 12 20 12 20z"/>'),
+  repas:   svg('<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 7 0 9v9"/>'),
+  musique: svg('<path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),
+  lieu:    svg('<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/>'),
+  heure:   svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  agenda:  svg('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+  micro:   svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>'),
+  bulle:   svg('<path d="M4 20l1.3-4A8 8 0 1 1 8.5 19z"/>'),
+  accord:  svg('<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8L16 9.5"/>'),
+  etoile:  svg('<path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/>'),
+  soleil:  svg('<circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'),
+  photo:   svg('<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>')
+};
+
+/* ------------------------------ Tissage ----------------------------- */
+const P = { i2: '#27307a', or: '#d9a441', kola: '#b9472d', vert: '#2c7a60', ivoire: '#f4ecdb', nuit: '#0c1027' };
+function alea(g) { let s = (g >>> 0) || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
+
+function motif(c, x, y, w, h, r) {
+  const s = [P.i2, P.or, P.kola, P.vert, P.ivoire, P.nuit];
+  for (let i = 5; i > 0; i--) { const j = (r() * (i + 1)) | 0; const t = s[i]; s[i] = s[j]; s[j] = t; }
+  const a = s[0], b = s[1], d = s[2], k = (r() * 6) | 0;
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  c.fillStyle = a; c.fillRect(x, y, w, h);
+  if (k === 0) {
+    const n = 4 + ((r() * 4) | 0), sw = w / n;
+    for (let i = 0; i < n; i++) { c.fillStyle = i % 2 ? b : (i % 4 === 0 ? d : a); c.fillRect(x + i * sw, y, sw + .6, h); }
+  } else if (k === 1) {
+    const n = 3 + ((r() * 3) | 0), sh = h / n;
+    for (let i = 0; i < n; i++) if (i % 2) { c.fillStyle = i === 1 ? b : d; c.fillRect(x, y + i * sh, w, sh + .6); }
+  } else if (k === 2) {
+    const q = h / 3; c.fillStyle = b;
+    for (let i = 0; i * q < w; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) c.fillRect(x + i * q, y + j * q, q + .6, q + .6);
+  } else if (k === 3) {
+    for (let i = 0; i * h < w + h; i++) {
+      const cx = x + i * h + h / 2, cy = y + h / 2;
+      c.fillStyle = b; c.beginPath(); c.moveTo(cx, y + 2); c.lineTo(cx + h / 2 - 2, cy); c.lineTo(cx, y + h - 2); c.lineTo(cx - h / 2 + 2, cy); c.closePath(); c.fill();
+      c.fillStyle = d; c.beginPath(); c.moveTo(cx, cy - h * .2); c.lineTo(cx + h * .2, cy); c.lineTo(cx, cy + h * .2); c.lineTo(cx - h * .2, cy); c.closePath(); c.fill();
+    }
+  } else if (k === 4) {
+    const q = h / 2; c.strokeStyle = b; c.lineWidth = Math.max(2, h * .13); c.lineJoin = 'miter';
+    for (let o = -1; o <= 1; o++) {
+      c.beginPath();
+      for (let i = -1; i * q < w + q; i++) { const px = x + i * q, py = y + h / 2 + o * h * .36 + (Math.abs(i) % 2 ? -h * .17 : h * .17); if (i === -1) c.moveTo(px, py); else c.lineTo(px, py); }
+      c.stroke();
+    }
+  } else {
+    c.fillStyle = b;
+    for (let i = 0; i * h < w + h; i++) { const bx = x + i * h, st = h / 8, sh = h / 4; for (let j = 0; j < 4; j++) c.fillRect(bx + j * st, y + h - (j + 1) * sh, h - 2 * j * st, sh + .6); }
+  }
+  c.restore();
+  c.fillStyle = 'rgba(12,16,39,.4)'; c.fillRect(x, y, 1, h);
+}
+
+function tisser(cv) {
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), rangs = +cv.dataset.rows || 1, r = alea(+cv.dataset.seed || 1);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const sh = h / rangs;
+  for (let i = 0; i < rangs; i++) {
+    let x = -(r() * sh * 2);
+    while (x < w) { const bw = sh * (1.4 + ((r() * 3) | 0) * .9); motif(c, x, i * sh, bw, sh, r); x += bw; }
+  }
+  c.fillStyle = 'rgba(0,0,0,.1)'; for (let y = 0; y < h; y += 3) c.fillRect(0, y, w, 1);
+  c.fillStyle = 'rgba(255,255,255,.06)'; for (let x = 0; x < w; x += 3) c.fillRect(x, 0, 1, h);
+  c.fillStyle = 'rgba(12,16,39,.55)'; for (let i = 1; i < rangs; i++) c.fillRect(0, i * sh - .5, w, 1);
+}
+
+/* --------------------------- Porte sculptée -------------------------- */
+function sculpter(cv) {
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), miroir = !!cv.dataset.miroir, r = alea(miroir ? 77 : 42);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (miroir) { c.translate(w, 0); c.scale(-1, 1); }
+  /* bois : fond, planches, veines, ombrage */
+  const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#6f432a'); g.addColorStop(.55, '#5a341f'); g.addColorStop(1, '#4a2a18');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const planches = Math.max(2, Math.round(w / 120)), lp = w / planches;
+  for (let i = 0; i < planches; i++) {
+    c.fillStyle = r() < .5 ? 'rgba(255,196,140,' + (r() * .06).toFixed(3) + ')' : 'rgba(0,0,0,' + (r() * .1).toFixed(3) + ')';
+    c.fillRect(i * lp, 0, lp, h);
+    if (i) { c.fillStyle = 'rgba(20,8,3,.5)'; c.fillRect(i * lp - .75, 0, 1.5, h); c.fillStyle = 'rgba(214,156,108,.16)'; c.fillRect(i * lp + .75, 0, 1, h); }
+  }
+  const veines = Math.round(40 + w * .22);
+  for (let i = 0; i < veines; i++) {
+    const x0 = r() * w;
+    c.strokeStyle = r() < .5 ? 'rgba(28,12,5,' + (.06 + r() * .12) + ')' : 'rgba(176,116,74,' + (.05 + r() * .08) + ')';
+    c.lineWidth = .5 + r() * 1.3; c.beginPath(); c.moveTo(x0, 0);
+    c.bezierCurveTo(x0 + (r() - .5) * 16, h * .3, x0 + (r() - .5) * 16, h * .7, x0 + (r() - .5) * 10, h); c.stroke();
+  }
+  const ombre = c.createLinearGradient(0, 0, 0, h); ombre.addColorStop(0, 'rgba(255,220,170,.05)'); ombre.addColorStop(.5, 'rgba(0,0,0,0)'); ombre.addColorStop(1, 'rgba(0,0,0,.28)');
+  c.fillStyle = ombre; c.fillRect(0, 0, w, h);
+  /* panneaux : assez de rangs et de colonnes pour rester proches du carré, quel que soit l'écran */
+  const m = Math.max(14, Math.min(46, Math.min(w, h) * .085)), esp = m * .62, uw = w - 2 * m, uh = h - 2 * m;
+  const rangs = Math.max(3, Math.min(5, Math.round(uh / uw)));
+  const ph = (uh - esp * (rangs - 1)) / rangs;
+  const cols = Math.max(1, Math.min(5, Math.round(uw / ph)));
+  const pw = (uw - esp * (cols - 1)) / cols;
+  const R = Math.min(pw, ph) * .36, gros = Math.max(2.2, Math.min(4.2, R * .045));
+  const trait = fn => {
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    c.strokeStyle = 'rgba(22,9,3,.82)'; c.lineWidth = gros; c.beginPath(); fn(0); c.stroke();
+    c.strokeStyle = 'rgba(208,148,100,.5)'; c.lineWidth = Math.max(1, gros * .42); c.beginPath(); fn(gros * .55); c.stroke();
+  };
+  for (let i = 0; i < rangs; i++) for (let j = 0; j < cols; j++) {
+    const x = m + j * (pw + esp), y = m + i * (ph + esp), cx = x + pw / 2, cy = y + ph / 2, k = (i + j) % 5;
+    c.fillStyle = 'rgba(20,8,3,.24)'; c.fillRect(x, y, pw, ph);
+    c.strokeStyle = 'rgba(18,7,2,.85)'; c.lineWidth = 2; c.strokeRect(x + 1, y + 1, pw - 2, ph - 2);
+    c.strokeStyle = 'rgba(210,150,100,.38)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x + pw, y + 2); c.lineTo(x + pw, y + ph); c.lineTo(x + 2, y + ph); c.stroke();
+    if (k === 0) {
+      trait(o => { c.moveTo(cx + R * .42 + o, cy + o); c.arc(cx + o, cy + o, R * .42, 0, Math.PI * 2); });
+      trait(o => { for (let q = 0; q < 12; q++) { const a = q * Math.PI / 6; c.moveTo(cx + o + Math.cos(a) * R * .6, cy + o + Math.sin(a) * R * .6); c.lineTo(cx + o + Math.cos(a) * R, cy + o + Math.sin(a) * R); } });
+    } else if (k === 1) {
+      trait(o => { [1, .66, .34].forEach(q => { c.moveTo(cx + o, cy - R * q + o); c.lineTo(cx + R * q * .82 + o, cy + o); c.lineTo(cx + o, cy + R * q + o); c.lineTo(cx - R * q * .82 + o, cy + o); c.closePath(); }); });
+    } else if (k === 2) {
+      trait(o => { for (let q = -2; q <= 2; q++) { const yy = cy + q * R * .36; c.moveTo(cx - R * .8 + o, yy + R * .18 + o); c.lineTo(cx + o, yy - R * .18 + o); c.lineTo(cx + R * .8 + o, yy + R * .18 + o); } });
+    } else if (k === 3) {
+      trait(o => { [1, .62, .26].forEach(q => { const a = R * q * .82; c.rect(cx - a + o, cy - a + o, 2 * a, 2 * a); }); });
+    } else {
+      trait(o => { const a = R * .85; c.moveTo(cx - a + o, cy - a + o); c.lineTo(cx + a + o, cy + a + o); c.moveTo(cx + a + o, cy - a + o); c.lineTo(cx - a + o, cy + a + o); });
+      trait(o => { c.moveTo(cx + R * .34 + o, cy + o); c.arc(cx + o, cy + o, R * .34, 0, Math.PI * 2); });
+    }
+  }
+  /* clous de laiton ; on laisse libre la zone du heurtoir, côté intérieur */
+  const pas = (h - m) / Math.max(6, Math.round(h / 95)), rayon = Math.max(2.4, Math.min(5, m * .13));
+  for (let y = m * .5; y < h; y += pas) [m * .5, w - m * .5].forEach((x, cote) => {
+    if (cote === 1 && y > h * .38 && y < h * .6) return;
+    const gr = c.createRadialGradient(x - rayon * .35, y - rayon * .35, 0, x, y, rayon * 1.2); gr.addColorStop(0, '#f6dc9c'); gr.addColorStop(.6, '#d9a441'); gr.addColorStop(1, '#7c5618');
+    c.fillStyle = gr; c.beginPath(); c.arc(x, y, rayon, 0, Math.PI * 2); c.fill();
+  });
+}
+
+/* ------------------------------ Rendu ------------------------------- */
+const perles = [['var(--brass)', 'var(--ink)'], ['var(--kola)', 'var(--ivory)'], ['var(--ivory)', 'var(--ink)'], ['var(--leaf)', 'var(--ivory)']];
+$('#fil').innerHTML = CONFIG.programme.map((e, i) =>
+  '<li class="fil__i rv" style="--d:' + (i * 70) + 'ms"><time>' + esc(e.heure) + '</time>' +
+  '<span class="fil__perle" style="--c:' + perles[i % 4][0] + ';--i:' + perles[i % 4][1] + '">' + (ICO[e.icone] || ICO.coeur) + '</span>' +
+  '<div><h3>' + esc(gab(e.titre)) + '</h3>' + (e.texte ? '<p>' + esc(gab(e.texte)) + '</p>' : '') + '</div></li>').join('');
+
+$('#l-adresse').innerHTML = ICO.lieu + '<span>' + esc(CONFIG.lieu.adresse) + '</span>';
+$('#l-heure').innerHTML = ICO.heure + '<span>' + esc(T.jour) + ', à partir de ' + esc(T.heure) + '</span>';
+const iso = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+const aMaps = $('#l-maps'), aAgenda = $('#l-agenda');
+aMaps.innerHTML = ICO.lieu + 'Ouvrir dans Google Maps';
+aMaps.href = CONFIG.lieu.lien || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONFIG.lieu.maps);
+aAgenda.innerHTML = ICO.agenda + 'Ajouter à Google Agenda';
+aAgenda.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Cérémonie de dot · ' + T.noms) +
+  '&dates=' + iso(debut) + '/' + iso(fin) + '&location=' + encodeURIComponent(CONFIG.lieu.nom + ', ' + CONFIG.lieu.adresse);
+$('#reperes').innerHTML = CONFIG.lieu.reperes.map(t => '<li><span>' + esc(t) + '</span></li>').join('');
+
+/* ------------------------- Compte à rebours ------------------------- */
+const cd = { j: $('#cd-j'), h: $('#cd-h'), m: $('#cd-m'), s: $('#cd-s') };
+let horlogeCd = 0;
+function tic() {
+  let ms = debut - Date.now(); const passe = ms <= 0; if (passe) ms = 0;
+  const s = Math.floor(ms / 1000), v = { j: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 };
+  for (const k in v) { const t = String(v[k]).padStart(2, '0'); if (cd[k].textContent !== t) cd[k].textContent = t; }
+  if (passe) { $('#cd-titre').innerHTML = Date.now() < fin ? "C'est <em>aujourd'hui</em>" : "Merci d'avoir été <em>des nôtres</em>"; clearInterval(horlogeCd); }
+}
+horlogeCd = setInterval(tic, 1000); tic();
+
+/* --------------------- Photo d'accueil facultative ------------------- */
+const hero = $('.hero');
+if (CONFIG.photoAccueil) {
+  hero.style.backgroundImage = 'linear-gradient(180deg,rgba(12,16,39,.78),rgba(20,26,60,.5) 45%,rgba(12,16,39,.92)),url("' + CONFIG.photoAccueil.replace(/"/g, '%22') + '")';
+  $('.hero__halo').hidden = true;
+}
+
+/* ---------------------- Canvas : tissus et porte --------------------- */
+const tailles = new WeakMap();
+const peindre = cv => (cv.classList.contains('bois') ? sculpter(cv) : tisser(cv));
+const toiles = $$('canvas.tissu, canvas.bois');
+toiles.forEach(peindre);
+if ('ResizeObserver' in window) {
+  const ro = new ResizeObserver(es => es.forEach(e => {
+    const cv = e.target, t = cv.clientWidth + 'x' + cv.clientHeight;
+    if (tailles.get(cv) !== t) { tailles.set(cv, t); requestAnimationFrame(() => peindre(cv)); }
+  }));
+  toiles.forEach(cv => { tailles.set(cv, cv.clientWidth + 'x' + cv.clientHeight); ro.observe(cv); });
+}
+
+/* ------------------------- Poussière dorée -------------------------- */
+(function () {
+  const cv = $('#poussiere'), c = cv.getContext('2d'); let w = 0, h = 0, grains = [], actif = false, raf = 0;
+  const taille = () => {
+    const d = Math.min(window.devicePixelRatio || 1, 2); w = cv.clientWidth; h = cv.clientHeight; if (!w || !h) return;
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d); c.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(70, w * h / 13000));
+    grains = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .6 + Math.random() * 1.8, v: .08 + Math.random() * .28, p: Math.random() * 6.28, a: .25 + Math.random() * .6 }));
+  };
+  const trace = t => {
+    c.clearRect(0, 0, w, h);
+    for (const g of grains) {
+      g.y -= g.v; g.x += Math.sin(t / 1700 + g.p) * .18; if (g.y < -4) { g.y = h + 4; g.x = Math.random() * w; }
+      c.fillStyle = 'rgba(242,207,133,' + (g.a * (.55 + .45 * Math.sin(t / 900 + g.p))).toFixed(3) + ')';
+      c.beginPath(); c.arc(g.x, g.y, g.r, 0, 6.3); c.fill();
+    }
+    if (actif) raf = requestAnimationFrame(trace);
+  };
+  taille(); trace(0);
+  if ('ResizeObserver' in window) new ResizeObserver(() => { taille(); if (!actif) trace(0); }).observe(cv);
+  if (reduit || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !actif) { actif = true; raf = requestAnimationFrame(trace); } else if (!v && actif) { actif = false; cancelAnimationFrame(raf); }
+  }).observe(cv);
+})();
+
+/* --------------------------- Apparitions ---------------------------- */
+if ('IntersectionObserver' in window && !reduit) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px 60px 0px' });
+  $$('.rv').forEach(el => io.observe(el));
+}
+
+/* ------------------------- Son : toc et musique ---------------------- */
+let ctx = null, maitre = null, bus = null, horloge = 0, prochain = 0, pas = 0, enMusique = false;
+function audio() {
+  if (ctx) return ctx;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  try {
+    ctx = new AC(); maitre = ctx.createGain(); maitre.gain.value = 0; maitre.connect(ctx.destination);
+    bus = ctx.createGain(); bus.connect(maitre);
+    const echo = ctx.createDelay(1), retour = ctx.createGain(), humide = ctx.createGain();
+    echo.delayTime.value = .39; retour.gain.value = .3; humide.gain.value = .34;
+    bus.connect(echo); echo.connect(retour); retour.connect(echo); echo.connect(humide); humide.connect(maitre);
+  } catch (e) { ctx = null; }
+  return ctx;
+}
+function toc(delai) {
+  if (!ctx) return;
+  try {
+    const t = ctx.currentTime + delai, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(70, t + .09);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + .16);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .2);
+  } catch (e) {}
+}
+/* Ostinato pentatonique en 12/8, joué par un timbre de lamelles pincées */
+const NOTES = [196, 220, 246.94, 293.66, 329.63, 392, 440, 493.88, 587.33];
+const MESURES = [[4, -1, 2, 5, -1, 3, 4, -1, 2, 6, -1, 5], [4, -1, 2, 5, -1, 3, 2, -1, 1, 2, -1, -1], [5, -1, 3, 6, -1, 4, 5, -1, 3, 7, -1, 6], [4, -1, 2, 3, -1, 1, 0, -1, -1, 2, -1, -1]];
+function pince(f, t, v, duree) {
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain(); duree = duree || 1.5;
+  o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 4;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + duree);
+  g2.gain.setValueAtTime(v * .2, t); g2.gain.exponentialRampToValueAtTime(.0001, t + .18);
+  o.connect(g); g.connect(bus); o2.connect(g2); g2.connect(bus);
+  o.start(t); o.stop(t + duree + .05); o2.start(t); o2.stop(t + .25);
+}
+function planifier() {
+  if (!ctx) return;
+  while (prochain < ctx.currentTime + .3) {
+    const n = MESURES[Math.floor(pas / 12) % 4][pas % 12];
+    if (n >= 0) pince(NOTES[n], prochain, .16 + Math.random() * .05);
+    else if (Math.random() < .1) pince(NOTES[5 + ((Math.random() * 4) | 0)], prochain, .06);
+    if (pas % 12 === 0) pince(98, prochain, .2, 2.4);
+    if (pas % 12 === 6) pince(146.83, prochain, .12, 2);
+    prochain += .26; pas++;
+  }
+}
+function jouerMelodie() {
+  if (!audio()) return false;
+  try {
+    if (ctx.resume) ctx.resume();
+    prochain = ctx.currentTime + .1; maitre.gain.cancelScheduledValues(ctx.currentTime); maitre.gain.setTargetAtTime(.55, ctx.currentTime, .9);
+    clearInterval(horloge); horloge = setInterval(planifier, 70); planifier(); enMusique = true; return true;
+  } catch (e) { return false; }
+}
+function couperMelodie() {
+  clearInterval(horloge); horloge = 0;
+  if (ctx) { try { maitre.gain.cancelScheduledValues(ctx.currentTime); maitre.gain.setTargetAtTime(0, ctx.currentTime, .2); } catch (e) {} }
+}
+/* Fichier audio facultatif (CONFIG.musique) : il remplace la mélodie générée.
+   S'il est introuvable ou illisible, la page revient à la mélodie. */
+let piste = null, pisteOk = false;
+if (CONFIG.musique) {
+  try {
+    piste = new Audio(); piste.loop = true; piste.preload = 'auto'; piste.src = CONFIG.musique; pisteOk = true;
+    piste.addEventListener('error', () => { const jouait = enMusique; pisteOk = false; if (jouait) majSon(jouer()); });
+  } catch (e) { piste = null; }
+}
+const tenter = () => { const p = piste.play(); if (p && p.catch) p.catch(() => { if (pisteOk) { enMusique = false; majSon(false); } }); };
+/* amorcer() se lance dans le geste de l'invité : sans cela, l'iPhone refuse la lecture différée */
+function amorcer() { if (piste && pisteOk) { try { piste.muted = true; const p = piste.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} } }
+function rembobiner() { if (piste && pisteOk) { try { piste.currentTime = 0; } catch (e) {} } }
+function jouer() {
+  if (piste && pisteOk) { try { piste.muted = false; enMusique = true; tenter(); return true; } catch (e) { return false; } }
+  return jouerMelodie();
+}
+function couper() {
+  enMusique = false;
+  if (piste) { try { piste.pause(); } catch (e) {} }
+  couperMelodie();
+}
+const btnSon = $('#son');
+const majSon = on => btnSon.setAttribute('aria-pressed', on ? 'true' : 'false');
+btnSon.addEventListener('click', () => { if (enMusique) { couper(); majSon(false); } else { majSon(jouer()); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (piste) { try { piste.pause(); } catch (e) {} }
+    if (ctx) { clearInterval(horloge); horloge = 0; if (ctx.suspend) ctx.suspend(); }
+  } else if (enMusique) {
+    if (piste && pisteOk) { try { tenter(); } catch (e) {} }
+    else if (ctx) { if (ctx.resume) ctx.resume(); prochain = ctx.currentTime + .1; horloge = setInterval(planifier, 70); }
+  }
+});
+
+/* ------------------------------ Porte ------------------------------- */
+const porte = $('#porte'), racine = document.documentElement;
+if (!racine.classList.contains('sans-porte')) {
+  const cadrePorte = $('.porte__cadre'), mots = $$('.porte__toc span'); let ouvert = false;
+  $('#porteBtn').addEventListener('click', () => {
+    if (ouvert) return; ouvert = true;
+    audio(); if (ctx && ctx.resume) ctx.resume();
+    amorcer();
+    porte.classList.add('frappe');
+    [0, 1, 2].forEach(i => {
+      toc(i * .27);
+      setTimeout(() => { cadrePorte.classList.remove('toc'); void cadrePorte.offsetWidth; cadrePorte.classList.add('toc'); if (mots[i]) mots[i].classList.add('on'); }, i * 270);
+    });
+    setTimeout(() => porte.classList.add('s-ouvre'), reduit ? 0 : 900);
+    setTimeout(() => {
+      porte.classList.add('traverse'); racine.classList.remove('verrou'); racine.classList.add('entre');
+      if (!reduit) hero.classList.add('entree');
+      rembobiner(); majSon(jouer());
+    }, reduit ? 200 : 1900);
+    setTimeout(() => { porte.hidden = true; }, reduit ? 500 : 3600);
+  });
+}
+})();
+</script>
+</body>
+</html>

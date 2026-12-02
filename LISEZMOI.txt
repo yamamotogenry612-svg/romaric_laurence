@@ -1,0 +1,43 @@
+INVITATION DE DOT - ROMARIC & LAURENCE
+Samedi 5 décembre 2026, Agbalépédogan, Lomé
+
+CONTENU
+  index.html   La page complète : styles, animations et contenu sont dans ce seul fichier.
+
+MISE EN LIGNE
+  1. Déposez index.html à la racine d'un hébergement statique
+     (Netlify, Vercel, GitHub Pages, hébergement mutualisé...).
+  2. Partagez l'adresse obtenue. Il n'y a rien à installer ni à compiler.
+
+  Les polices viennent de Google Fonts : sans connexion, la page s'affiche
+  avec des polices de secours.
+
+MODIFIER LE CONTENU
+  Ouvrez index.html et cherchez « CONFIGURATION ». Vous y trouverez :
+    - lui / elle        les prénoms
+    - date              début et fin, en heure de Lomé (UTC+0)
+    - lieu              nom, repère, lien Google Maps, étapes pour arriver
+    - programme         heure, titre et durée de chaque séquence
+    - photoAccueil      chemin d'une photo placée à côté de index.html,
+                        pour l'afficher en fond de l'accueil (facultatif)
+    - musique           nom d'un fichier audio placé à côté de index.html
+                        (voir ci-dessous)
+
+AJOUTER VOTRE MUSIQUE
+  1. Copiez votre fichier dans le même dossier que index.html,
+     par exemple musique.mp3.
+  2. Dans CONFIGURATION, remplacez   musique: "",
+     par                             musique: "musique.mp3",
+  3. Mettez en ligne les deux fichiers ensemble.
+
+  La musique démarre quand la porte s'ouvre, tourne en boucle et se coupe
+  avec le bouton en bas à droite. Préférez un MP3 (3 à 5 Mo) : un MP4 ou
+  un M4A fonctionne aussi, mais un fichier vidéo est lourd à charger sur
+  téléphone. Évitez les espaces et les accents dans le nom du fichier.
+  Si le fichier est introuvable, la page joue sa mélodie d'origine.
+
+À SAVOIR
+  - La porte s'affiche à chaque ouverture de la page. Un lien terminé par
+    #programme ou #lieu ouvre directement cette section, sans la porte.
+  - Sans fichier dans « musique », la page génère elle-même une mélodie
+    d'ambiance, qui démarre quand l'invité touche la porte.
