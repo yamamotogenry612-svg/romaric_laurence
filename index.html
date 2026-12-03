@@ -167,6 +167,9 @@ html.js.sans-ouverture .ouv,html.js .ouv[hidden]{display:none}
 .chrono b{display:block;font:300 clamp(2.5rem,11vw,5rem)/1 var(--display);font-variant-numeric:tabular-nums lining-nums;color:var(--brass-2)}
 .chrono span{display:block;margin-top:.5rem;font:500 .66rem var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--on-dark-2)}
 
+.rappel{display:grid;justify-items:start;gap:.6rem;margin-top:1.5rem}
+.rappel__note{max-width:27rem;font-size:.9rem;color:var(--on-dark-2)}
+
 /* ---------- Lieu ---------- */
 .lieu__in{display:grid;gap:2.8rem}
 @media(min-width:880px){.lieu__in{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:4rem;align-items:end}}
@@ -193,6 +196,10 @@ html.js.sans-ouverture .ouv,html.js .ouv[hidden]{display:none}
 .fil__perle svg{width:1.25rem;height:1.25rem}
 .fil h3{font:500 1.28rem/1.2 var(--display);padding-top:.5rem}
 .fil p{margin-top:.25rem;font-size:.97rem;color:var(--on-dark-2)}
+.fil time small{display:block;margin-top:-.85rem;font:500 .6rem/1.2 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--on-dark-2)}
+.fil__details{display:grid;gap:.3rem;margin-top:.55rem}
+.fil__details li{position:relative;padding-left:1rem;font-size:.97rem;color:var(--on-dark-2)}
+.fil__details li::before{content:"";position:absolute;left:0;top:.62em;width:.34rem;height:.34rem;border-radius:50%;background:var(--brass)}
 
 /* ---------- Pied ---------- */
 .pied{background:var(--ink);text-align:center;padding-bottom:3.2rem}
@@ -300,6 +307,10 @@ html.entre .son{display:grid}
       <p class="eyebrow">Compte à rebours</p>
       <h2 id="cd-titre">Le grand jour <em>approche</em></h2>
       <p class="chapo"><span data-t="jour"></span>, à <span data-t="heure"></span>.</p>
+      <div class="rappel" id="rappel-bloc" hidden>
+        <a class="btn btn--ghost" id="rappel" href="#rebours" download="rappel-dot.ics"></a>
+        <p class="rappel__note" id="rappel-note"></p>
+      </div>
       <div class="perlage" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
     <div class="chrono rv" style="--d:120ms" role="timer">
@@ -377,7 +388,10 @@ html.entre .son{display:grid}
 const CONFIG = {
   lui: "Romaric",
   elle: "Laurence",
-  date: { debut: "2026-12-19T08:30:00+00:00", fin: "2026-12-19T13:00:00+00:00" },
+  date: { debut: "2026-12-19T07:30:00+00:00", fin: "2026-12-19T13:00:00+00:00" },
+  /* rappels : heures (heure de Lomé) des rappels ajoutés à l'agenda de l'invité, la veille du jour J.
+     Laisser [] pour retirer le bouton de rappel. */
+  rappels: ["10 h 00", "20 h 00"],
   ville: "Lomé, Togo",
   hashtag: "#RomaricEtLaurence",
   photoAccueil: "",
@@ -402,19 +416,21 @@ const CONFIG = {
   },
 
   programme: [
-    { heure: "08 h 30", icone: "gens",    titre: "Accueil et installation",               texte: "30 min" },
-    { heure: "09 h 00", icone: "micro",   titre: "Ouverture officielle",                  texte: "10 min" },
-    { heure: "09 h 10", icone: "gens",    titre: "Présentation des délégations",          texte: "20 min" },
-    { heure: "09 h 30", icone: "porte",   titre: "Présentation de la demande",            texte: "20 min" },
-    { heure: "09 h 50", icone: "bulle",   titre: "Réponse de la famille de la mariée",    texte: "20 min" },
-    { heure: "10 h 10", icone: "cadeau",  titre: "Présentation et remise des présents",   texte: "40 min" },
-    { heure: "10 h 50", icone: "accord",  titre: "Vérification et acceptation",           texte: "20 min" },
-    { heure: "11 h 10", icone: "etoile",  titre: "Entrée de la future mariée",            texte: "20 min" },
-    { heure: "11 h 30", icone: "coeur",   titre: "Présentation du couple et consentement", texte: "20 min" },
-    { heure: "11 h 50", icone: "soleil",  titre: "Validation coutumière et bénédictions", texte: "20 min" },
-    { heure: "12 h 10", icone: "micro",   titre: "Discours et remerciements",             texte: "15 min" },
-    { heure: "12 h 25", icone: "photo",   titre: "Photos officielles",                    texte: "15 min" },
-    { heure: "12 h 40", icone: "musique", titre: "Chorégraphie et ouverture festive",     texte: "20 min" }
+    { heure: "07 h 30", icone: "gens",    titre: "Accueil et installation des invités" },
+    { heure: "07 h 45", icone: "micro",   titre: "Ouverture officielle de la cérémonie" },
+    { heure: "08 h 00", icone: "porte",   titre: "Arrivée et présentation de la famille du futur marié" },
+    { heure: "08 h 15", icone: "etoile",  titre: "Entrée officielle du marié" },
+    { heure: "08 h 30", icone: "fleur",   titre: "Première sortie de la mariée : le choix de la fleur" },
+    { heure: "08 h 50", icone: "cadeau",  titre: "Présentation officielle des présents de la dot" },
+    { heure: "09 h 15", icone: "accord",  titre: "Vérification des présents par les tantes de la mariée" },
+    { heure: "09 h 45", icone: "etoile",  titre: "Deuxième entrée officielle de la mariée" },
+    { heure: "10 h 00", icone: "bulle",   titre: "Validation de la dot et échanges entre les familles" },
+    { heure: "10 h 20", icone: "soleil",  titre: "Formalisation de l'union coutumière" },
+    { heure: "10 h 40", icone: "coeur",   titre: "Présentation et célébration du couple" },
+    { heure: "11 h 00", icone: "musique", titre: "Animations et réjouissances" },
+    { heure: "11 h 30", icone: "micro",   titre: "Remerciements et clôture protocolaire" },
+    { heure: "12 h 00", icone: "repas",   titre: "Réception et festivités", suite: true,
+      details: ["Repas et partage", "Danses et animations", "Photos avec les invités", "Célébration autour des nouveaux mariés"] }
   ]
 };
 
@@ -454,7 +470,9 @@ const ICO = {
   accord:  svg('<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8L16 9.5"/>'),
   etoile:  svg('<path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/>'),
   soleil:  svg('<circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'),
-  photo:   svg('<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>')
+  photo:   svg('<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>'),
+  fleur:   svg('<circle cx="12" cy="12" r="2.3"/><path d="M12 9.7c-1.7-1.9-1.7-4.6 0-6.2 1.7 1.6 1.7 4.3 0 6.2zM12 14.3c1.7 1.9 1.7 4.6 0 6.2-1.7-1.6-1.7-4.3 0-6.2zM9.7 12c-1.9 1.7-4.6 1.7-6.2 0 1.6-1.7 4.3-1.7 6.2 0zM14.3 12c1.9-1.7 4.6-1.7 6.2 0-1.6 1.7-4.3 1.7-6.2 0z"/>'),
+  cloche:  svg('<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>')
 };
 
 /* ------------------------------ Tissage ----------------------------- */
@@ -515,9 +533,10 @@ function tisser(cv) {
 /* ------------------------------ Rendu ------------------------------- */
 const perles = [['var(--brass)', 'var(--ink)'], ['var(--kola)', 'var(--ivory)'], ['var(--ivory)', 'var(--ink)'], ['var(--leaf)', 'var(--ivory)']];
 $('#fil').innerHTML = CONFIG.programme.map((e, i) =>
-  '<li class="fil__i rv" style="--d:' + (i * 70) + 'ms"><time>' + esc(e.heure) + '</time>' +
+  '<li class="fil__i rv" style="--d:' + (i * 70) + 'ms"><time>' + esc(e.heure) + (e.suite ? '<small>et suite</small>' : '') + '</time>' +
   '<span class="fil__perle" style="--c:' + perles[i % 4][0] + ';--i:' + perles[i % 4][1] + '">' + (ICO[e.icone] || ICO.coeur) + '</span>' +
-  '<div><h3>' + esc(gab(e.titre)) + '</h3>' + (e.texte ? '<p>' + esc(gab(e.texte)) + '</p>' : '') + '</div></li>').join('');
+  '<div><h3>' + esc(gab(e.titre)) + '</h3>' + (e.texte ? '<p>' + esc(gab(e.texte)) + '</p>' : '') +
+  (e.details && e.details.length ? '<ul class="fil__details">' + e.details.map(d => '<li>' + esc(gab(d)) + '</li>').join('') + '</ul>' : '') + '</div></li>').join('');
 
 $('#l-adresse').innerHTML = ICO.lieu + '<span>' + esc(CONFIG.lieu.adresse) + '</span>';
 $('#l-heure').innerHTML = ICO.heure + '<span>' + esc(T.jour) + ', à partir de ' + esc(T.heure) + '</span>';
@@ -529,6 +548,38 @@ aAgenda.innerHTML = ICO.agenda + 'Ajouter à Google Agenda';
 aAgenda.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Cérémonie de dot · ' + T.noms) +
   '&dates=' + iso(debut) + '/' + iso(fin) + '&location=' + encodeURIComponent(CONFIG.lieu.nom + ', ' + CONFIG.lieu.adresse);
 $('#reperes').innerHTML = CONFIG.lieu.reperes.map(t => '<li><span>' + esc(t) + '</span></li>').join('');
+
+/* ----------------------- Rappels de la veille ----------------------- */
+/* Une page web ne peut pas envoyer seule une notification quand elle est fermée. Le bouton ajoute donc
+   à l'agenda de l'invité la cérémonie et un rappel par heure de CONFIG.rappels, la veille : c'est
+   l'agenda du téléphone qui notifie. Lomé est à UTC+0, les heures sont écrites telles quelles en UTC. */
+(function () {
+  const bloc = $('#rappel-bloc'), lienR = $('#rappel');
+  const quand = (CONFIG.rappels || []).map(h => {
+    const m = /(\d{1,2})\D+(\d{2})/.exec(h);
+    return m ? new Date(Date.UTC(debut.getUTCFullYear(), debut.getUTCMonth(), debut.getUTCDate() - 1, +m[1], +m[2])) : null;
+  }).filter(Boolean).sort((a, b) => a - b).filter(d => +d > Date.now());   /* seuls les rappels encore à venir */
+  if (!quand.length) return;
+  const txt = t => String(t).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r?\n/g, '\\n');
+  const lieuTxt = CONFIG.lieu.nom + ', ' + CONFIG.lieu.adresse, carte = CONFIG.lieu.lien || '';
+  const evenement = (id, d1, d2, titre, alarme) => ['BEGIN:VEVENT', 'UID:' + id + '-' + iso(debut) + '@invitation-dot', 'DTSTAMP:' + iso(new Date()),
+    'DTSTART:' + iso(d1), 'DTEND:' + iso(d2), 'SUMMARY:' + txt(titre), 'LOCATION:' + txt(lieuTxt)]
+    .concat(carte ? ['DESCRIPTION:' + txt('Itinéraire : ' + carte)] : [])
+    .concat(alarme ? ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + txt(titre), 'TRIGGER:PT0M', 'END:VALARM'] : [])
+    .concat(['END:VEVENT']);
+  let lignes = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Invitation de dot//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
+    .concat(evenement('ceremonie', debut, fin, 'Cérémonie de dot · ' + T.noms, false));
+  quand.forEach((d, i) => { lignes = lignes.concat(evenement('rappel-' + (i + 1), d, new Date(+d + 15 * 60000), 'Rappel · Cérémonie de dot ' + T.noms + ', demain à ' + T.heure, true)); });
+  const ics = lignes.concat(['END:VCALENDAR']).join('\r\n');
+  try { lienR.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); }
+  catch (e) { lienR.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics); }
+  lienR.innerHTML = ICO.cloche + 'Me le rappeler la veille';
+  const veille = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ }).format(quand[0]);
+  const heures = quand.map(fHeure);
+  $('#rappel-note').textContent = (heures.length > 1 ? heures.length + ' rappels s\'ajoutent' : 'Un rappel s\'ajoute') + ' à votre agenda, le ' + veille + ' à ' +
+    (heures.length > 1 ? heures.slice(0, -1).join(', ') + ' et à ' + heures[heures.length - 1] : heures[0]) + '.';
+  bloc.hidden = false;
+})();
 
 /* ------------------------- Compte à rebours ------------------------- */
 const cd = { j: $('#cd-j'), h: $('#cd-h'), m: $('#cd-m'), s: $('#cd-s') };
