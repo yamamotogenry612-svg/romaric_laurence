@@ -87,6 +87,13 @@ html.js.sans-ouverture .ouv,html.js .ouv[hidden]{display:none}
 @media(min-aspect-ratio:5/8){
   .ouv__video{object-fit:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 }
+/* image de fin : elle recouvre en fondu la dernière scène de la vidéo, les prénoms viennent dessus */
+.ouv__fond{position:absolute;top:0;left:0;width:100%;height:100%;background:center/cover no-repeat;opacity:0;pointer-events:none;transition:opacity 1.2s ease,transform 6s ease-out}
+@media(min-aspect-ratio:5/8){
+  .ouv__fond{background-size:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+}
+.ouv.fond{background:#f0cba8}
+.ouv.fond .ouv__fond{opacity:1;transform:scale(1.05)}
 .ouv__noms{position:absolute;left:0;right:0;top:41%;transform:translateY(-50%);display:grid;justify-items:center;gap:.15rem;padding:0 1rem;pointer-events:none;opacity:0;transition:opacity 1.4s ease;text-shadow:0 0 .55em rgba(251,246,234,.85),0 0 .15em rgba(251,246,234,.7)}
 .ouv.noms .ouv__noms{opacity:1}
 .ouv__couv{position:absolute;left:0;right:0;top:9%;display:grid;justify-items:center;gap:.1rem;padding:0 1rem;pointer-events:none;transition:opacity .7s ease;text-shadow:0 0 .5em rgba(251,246,234,.95),0 0 .15em rgba(251,246,234,.9)}
@@ -231,6 +238,7 @@ html.entre .son{display:grid}
 <div class="ouv" id="ouv">
   <button class="ouv__btn" id="ouvBtn" type="button" aria-label="Toucher pour ouvrir l'invitation">
     <video class="ouv__video" id="ouvVideo" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+    <span class="ouv__fond" id="ouvFond" aria-hidden="true"></span>
     <span class="ouv__couv" aria-hidden="true">
       <span class="ouv__sur">Cérémonie de dot</span>
       <span class="ouv__nom ouv__nom--s" data-t="lui"></span>
@@ -402,6 +410,11 @@ const CONFIG = {
   /* ouverture : vidéo plein écran qui s'ouvre au toucher (fichier placé à côté de index.html).
      Laisser "" pour supprimer l'animation : la page s'ouvre alors directement. */
   ouverture: "Ouverture.mp4",
+  /* ouvertureFond : image affichée à la fin de l'ouverture, sous les prénoms (fichier placé à côté de
+     index.html). Elle apparaît en fondu à la seconde ouvertureFondDebut de la vidéo.
+     Laisser "" pour garder la dernière scène de la vidéo. */
+  ouvertureFond: "fond-ouverture.jpg",
+  ouvertureFondDebut: 5.3,
 
   lieu: {
     nom: "Agbalépédogan, Lomé",
@@ -743,12 +756,18 @@ if (!racine.classList.contains('sans-ouverture')) {
   if (!CONFIG.ouverture) {
     racine.classList.add('sans-ouverture'); terminer();
   } else {
+    const avecFond = !!CONFIG.ouvertureFond, debutFond = +CONFIG.ouvertureFondDebut || 5.3;
+    if (avecFond) {
+      $('#ouvFond').style.backgroundImage = 'url("' + String(CONFIG.ouvertureFond).replace(/"/g, '%22') + '")';
+      const prechargee = new Image(); prechargee.src = CONFIG.ouvertureFond;   /* prête avant le fondu */
+    }
     video.src = CONFIG.ouverture + '#t=0.001';
     video.addEventListener('timeupdate', () => {
       const t = video.currentTime;
       if (t > 2.3) lancerMusique();
       if (t > 3.2) ouv.classList.add('ciel');
-      if (t > 6.6) ouv.classList.add('noms');
+      if (avecFond && t > debutFond) ouv.classList.add('fond');
+      if (t > Math.max(6.6, avecFond ? debutFond + 1.1 : 0)) ouv.classList.add('noms');
     });
     video.addEventListener('playing', () => { clearTimeout(garde); garde = setTimeout(terminer, ((video.duration || 10) + 4) * 1000); });
     video.addEventListener('ended', () => setTimeout(terminer, 400));
@@ -760,7 +779,7 @@ if (!racine.classList.contains('sans-ouverture')) {
       ouv.classList.add('joue');
       if (reduit) {
         try { video.currentTime = Math.max(0, (video.duration || 9) - .1); } catch (e) {}
-        ouv.classList.add('ciel', 'noms'); setTimeout(terminer, 1500); return;
+        ouv.classList.add('ciel', 'noms'); if (avecFond) ouv.classList.add('fond'); setTimeout(terminer, 1500); return;
       }
       garde = setTimeout(terminer, 8000);
       const p = video.play(); if (p && p.catch) p.catch(terminer);
