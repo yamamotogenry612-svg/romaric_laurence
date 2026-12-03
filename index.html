@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c1027">
+<meta name="theme-color" content="#b96648">
 <title>Dot Romaric &amp; Laurence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@ if(location.hash.length>1){d.classList.add('sans-ouverture','entre')}else{d.clas
 </script>
 <style>
 :root{
-  /* Plan : un seul monde visuel, nuit indigo et laiton. On touche une invitation ivoire qui occupe
+  /* Plan : terracotta en dominante et beige champagne en équilibre ; l'ouverture et le programme gardent la nuit indigo et le laiton. On touche une invitation ivoire qui occupe
      tout l'écran : une vidéo la déploie sur un ciel où apparaissent les noms. Bandes tissées générées en canvas entre les sections, titres alignés à gauche,
      fiche ivoire pour le lieu, perles pour rythmer le programme. */
   --indigo:#141a3c; --indigo-2:#1f2759; --ink:#0c1027;
@@ -227,6 +227,37 @@ html.entre .son{display:grid}
 @keyframes egal{from{height:20%}to{height:100%}}
 .son[aria-pressed="false"]::after{content:"";position:absolute;width:1.6rem;height:1.5px;background:currentColor;transform:rotate(-45deg)}
 
+/* ---------- Palette terracotta et beige champagne ----------
+   Elle habille tout le site sauf l'ouverture et la section Programme, qui gardent les couleurs d'origine
+   (celles de :root). Chaque zone redéfinit seulement les variables qu'elle utilise :
+   terracotta en dominante (accueil, compte à rebours, pied), beige champagne en équilibre (invitation, lieu). */
+:root{--terracotta:#b96648;--terracotta-fonce:#8f4a31;--terracotta-clair:#c97f62;--champagne:#e6d6bd;--champagne-clair:#f5ecdd;--creme:#fffaf2;--brun:#43261b}
+body{background:var(--terracotta)}
+.hero,#rebours,.pied,.son{
+  --indigo:var(--terracotta);--indigo-2:var(--terracotta-clair);--ink:var(--terracotta-fonce);
+  --ivory:var(--champagne);--brass:var(--champagne);--brass-2:var(--champagne-clair);
+  --kola:#6e3523;--leaf:var(--creme);--on-dark:var(--creme);--on-dark-2:#fff1e0}
+#invitation,#lieu{
+  --ivory:var(--champagne);--paper:var(--champagne-clair);
+  --indigo:var(--terracotta);--indigo-2:var(--terracotta-fonce);
+  --brass:var(--terracotta);--brass-2:var(--creme);
+  --kola:var(--terracotta-fonce);--on-light:var(--brun);--on-light-2:#75564a}
+/* sur terracotta : le petit texte passe en crème, plus lisible que le champagne */
+.hero{background:radial-gradient(90% 58% at 50% 44%,rgba(245,236,221,.24),transparent 62%),linear-gradient(180deg,var(--ink),var(--indigo) 55%,var(--indigo-2));background-size:cover;background-position:center}
+.hero__halo{background:repeating-conic-gradient(from 0deg,rgba(245,236,221,.2) 0 1.6deg,transparent 1.6deg 9deg)}
+.hero .eyebrow,#rebours .eyebrow{color:var(--creme)}
+.hero__date{font-weight:500}
+.hero .btn--ghost,#rebours .btn--ghost{border-color:rgba(255,250,242,.75)}
+.perles span::after{background:radial-gradient(circle at 35% 30%,var(--creme),var(--champagne) 65%,#bfa37c)}
+#rebours .chapo,#rebours .rappel__note{font-weight:400}
+.son{background:rgba(143,74,49,.94);border-color:rgba(230,214,189,.75)}
+/* sur beige champagne : filets et ombres en brun, boutons en terracotta */
+#invitation .fairepart,#lieu .adresse{border-color:rgba(67,38,27,.16);box-shadow:0 30px 60px -44px rgba(67,38,27,.75)}
+#invitation .fairepart::before{border-color:rgba(185,102,72,.7)}
+#invitation .fairepart__infos,#invitation .fairepart__info{border-color:rgba(67,38,27,.16)}
+#lieu .btn--ink,#lieu .reperes li::before{color:var(--creme)}
+#lieu .btn--trait{border-color:rgba(67,38,27,.45)}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -285,7 +316,7 @@ html.entre .son{display:grid}
     </div>
     <span class="hero__suite he" style="--d:640ms" aria-hidden="true"></span>
   </div>
-  <canvas class="tissu bande" data-seed="11" data-rows="2" aria-hidden="true"></canvas>
+  <canvas class="tissu bande" data-seed="11" data-pal="terre" data-rows="2" aria-hidden="true"></canvas>
 </header>
 
 <main>
@@ -307,7 +338,7 @@ html.entre .son{display:grid}
   </div>
 </section>
 
-<canvas class="tissu bande" data-seed="23" data-rows="1" aria-hidden="true"></canvas>
+<canvas class="tissu bande" data-seed="23" data-pal="terre" data-rows="1" aria-hidden="true"></canvas>
 
 <section class="sec sec--dark rebours" id="rebours">
   <div class="wrap rebours__in">
@@ -330,7 +361,7 @@ html.entre .son{display:grid}
   </div>
 </section>
 
-<canvas class="tissu bande" data-seed="59" data-rows="1" aria-hidden="true"></canvas>
+<canvas class="tissu bande" data-seed="59" data-pal="terre" data-rows="1" aria-hidden="true"></canvas>
 
 <section class="sec sec--light" id="lieu">
   <div class="wrap lieu__in">
@@ -340,7 +371,7 @@ html.entre .son{display:grid}
         <h2>Où nous <em>retrouver</em></h2>
       </div>
       <div class="adresse rv" style="--d:100ms">
-        <canvas class="tissu" data-seed="63" data-rows="1" aria-hidden="true"></canvas>
+        <canvas class="tissu" data-seed="63" data-pal="terre" data-rows="1" aria-hidden="true"></canvas>
         <div class="adresse__c">
           <h3 data-t="lieuNom"></h3>
           <p class="ligne" id="l-adresse"></p>
@@ -489,11 +520,15 @@ const ICO = {
 };
 
 /* ------------------------------ Tissage ----------------------------- */
-const P = { i2: '#27307a', or: '#d9a441', kola: '#b9472d', vert: '#2c7a60', ivoire: '#f4ecdb', nuit: '#0c1027' };
+/* deux jeux de fils : « origine » pour les bandes qui encadrent le programme, « terre » pour le reste du site */
+const PALETTES = {
+  origine: ['#27307a', '#d9a441', '#b9472d', '#2c7a60', '#f4ecdb', '#0c1027'],
+  terre:   ['#b96648', '#8f4a31', '#e6d6bd', '#f5ecdd', '#cf8a6a', '#5c2f20']
+};
 function alea(g) { let s = (g >>> 0) || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
 
-function motif(c, x, y, w, h, r) {
-  const s = [P.i2, P.or, P.kola, P.vert, P.ivoire, P.nuit];
+function motif(c, x, y, w, h, r, fils) {
+  const s = fils.slice();
   for (let i = 5; i > 0; i--) { const j = (r() * (i + 1)) | 0; const t = s[i]; s[i] = s[j]; s[j] = t; }
   const a = s[0], b = s[1], d = s[2], k = (r() * 6) | 0;
   c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
@@ -530,13 +565,13 @@ function motif(c, x, y, w, h, r) {
 
 function tisser(cv) {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2), rangs = +cv.dataset.rows || 1, r = alea(+cv.dataset.seed || 1);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), rangs = +cv.dataset.rows || 1, r = alea(+cv.dataset.seed || 1), fils = PALETTES[cv.dataset.pal] || PALETTES.origine;
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
   const sh = h / rangs;
   for (let i = 0; i < rangs; i++) {
     let x = -(r() * sh * 2);
-    while (x < w) { const bw = sh * (1.4 + ((r() * 3) | 0) * .9); motif(c, x, i * sh, bw, sh, r); x += bw; }
+    while (x < w) { const bw = sh * (1.4 + ((r() * 3) | 0) * .9); motif(c, x, i * sh, bw, sh, r, fils); x += bw; }
   }
   c.fillStyle = 'rgba(0,0,0,.1)'; for (let y = 0; y < h; y += 3) c.fillRect(0, y, w, 1);
   c.fillStyle = 'rgba(255,255,255,.06)'; for (let x = 0; x < w; x += 3) c.fillRect(x, 0, 1, h);
@@ -608,7 +643,7 @@ horlogeCd = setInterval(tic, 1000); tic();
 /* --------------------- Photo d'accueil facultative ------------------- */
 const hero = $('.hero');
 if (CONFIG.photoAccueil) {
-  hero.style.backgroundImage = 'linear-gradient(180deg,rgba(12,16,39,.78),rgba(20,26,60,.5) 45%,rgba(12,16,39,.92)),url("' + CONFIG.photoAccueil.replace(/"/g, '%22') + '")';
+  hero.style.backgroundImage = 'linear-gradient(180deg,rgba(143,74,49,.82),rgba(185,102,72,.55) 45%,rgba(143,74,49,.92)),url("' + CONFIG.photoAccueil.replace(/"/g, '%22') + '")';
   $('.hero__halo').hidden = true;
 }
 
@@ -637,7 +672,7 @@ if ('ResizeObserver' in window) {
     c.clearRect(0, 0, w, h);
     for (const g of grains) {
       g.y -= g.v; g.x += Math.sin(t / 1700 + g.p) * .18; if (g.y < -4) { g.y = h + 4; g.x = Math.random() * w; }
-      c.fillStyle = 'rgba(242,207,133,' + (g.a * (.55 + .45 * Math.sin(t / 900 + g.p))).toFixed(3) + ')';
+      c.fillStyle = 'rgba(255,243,226,' + (g.a * (.55 + .45 * Math.sin(t / 900 + g.p))).toFixed(3) + ')';
       c.beginPath(); c.arc(g.x, g.y, g.r, 0, 6.3); c.fill();
     }
     if (actif) raf = requestAnimationFrame(trace);
